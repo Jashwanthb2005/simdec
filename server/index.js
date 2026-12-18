@@ -95,12 +95,22 @@ init().then(() => {
     setupScheduler(db);
   }
 
-  // Health check
-  app.get("/health", (_, res) => res.status(mongoConnected ? 200 : 503).json({ 
-    message: "🚀 Sim-to-Dec API running",
-    status: mongoConnected ? "healthy" : "degraded",
-    database: mongoConnected ? "connected" : "disconnected"
-  }));
+  // Check both public app and local model. Database-less demo requires explicit opt-in.
+  app.get("/health", async (_, res) => {
+    let modelReady = false;
+    try {
+      const modelURL = (process.env.MODEL_SERVICE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+      const response = await fetch(modelURL + "/health", { signal: AbortSignal.timeout(2000) });
+      modelReady = response.ok;
+    } catch {}
+    const demo = process.env.ALLOW_DBLESS_DEMO === "true" && !process.env.MONGO_URI;
+    const ready = modelReady && (mongoConnected || demo);
+    res.status(ready ? 200 : 503).json({
+      status: ready ? "healthy" : "degraded",
+      model: modelReady ? "ready" : "unavailable",
+      database: mongoConnected ? "connected" : demo ? "demo-only" : "disconnected"
+    });
+  });
 
   // Legacy endpoint for backward compatibility
   app.post("/api/infer", rateLimit({ windowMs: 60000, limit: 10 }), async (req, res) => {
@@ -165,7 +175,7 @@ init().then(() => {
   app.use(express.static(clientDir));
   app.get("/{*path}", (_, res) => res.sendFile(path.join(clientDir, "index.html")));
   const PORT = process.env.PORT || 5000;
-  app.listen(PORT, "::", () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`✅ Node backend running on port ${PORT}`);
     console.log(`📝 Environment: ${process.env.NODE_ENV || "development"}`);
   });
