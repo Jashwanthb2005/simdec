@@ -382,7 +382,7 @@ export default function Homepage() {
             >
               <div className="text-3xl mb-4">📧</div>
               <h3 className="text-xl font-semibold mb-2">Email</h3>
-              <p className="text-gray-300">contact@simtodec.com</p>
+              <p className="text-gray-300">jashwanthbandi7577@gmail.com</p>
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -393,7 +393,7 @@ export default function Homepage() {
             >
               <div className="text-3xl mb-4">📞</div>
               <h3 className="text-xl font-semibold mb-2">Phone</h3>
-              <p className="text-gray-300">+1 (555) 123-4567</p>
+              <p className="text-gray-300">+91 9347947577</p>
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -404,7 +404,7 @@ export default function Homepage() {
             >
               <div className="text-3xl mb-4">📍</div>
               <h3 className="text-xl font-semibold mb-2">Office</h3>
-              <p className="text-gray-300">123 Tech Street, San Francisco, CA</p>
+              <p className="text-gray-300">KMIT, HYD</p>
             </motion.div>
           </div>
         </div>
