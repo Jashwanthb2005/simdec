@@ -13,7 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 python3
     && rm -rf /var/lib/apt/lists/* \
     && python3 -m venv /opt/venv
 COPY model_service/requirements.txt /tmp/model-requirements.txt
-RUN /opt/venv/bin/pip install --no-cache-dir torch==2.5.0 --index-url https://download.pytorch.org/whl/cpu \
+RUN /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/venv/bin/pip install --no-cache-dir 'torch==2.5.0+cpu' --extra-index-url https://download.pytorch.org/whl/cpu \
     && /opt/venv/bin/pip install --no-cache-dir -r /tmp/model-requirements.txt
 WORKDIR /app/server
 COPY server/package*.json ./
