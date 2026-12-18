@@ -29,9 +29,10 @@ function setupShipmentRoutes(db) {
 
       let aiRecommendation = null;
       try {
-        const aiResponse = await fetch("http://127.0.0.1:8000/infer_live", {
+        const aiResponse = await fetch((process.env.MODEL_SERVICE_URL || "http://127.0.0.1:8000").replace(/\/$/, "") + "/infer_live", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(30000),
           body: JSON.stringify({
             order_city,
             order_country,
@@ -41,6 +42,7 @@ function setupShipmentRoutes(db) {
           }),
         });
 
+        if (!aiResponse.ok) throw new Error("Model service unavailable");
         const aiData = await aiResponse.json();
         
         // Use actor's learned policy choice as the primary recommendation
@@ -452,6 +454,9 @@ function setupShipmentRoutes(db) {
   router.post("/:id/feedback", authenticateToken, async (req, res) => {
     try {
       const { feedbackText, rating } = req.body;
+      const shipment = await shipmentModel.findById(req.params.id);
+      if (!shipment) return res.status(404).json({ error: "Shipment not found" });
+      if (req.user.role === "operator" && String(shipment.createdBy) !== req.user.id) return res.status(403).json({ error: "Insufficient permissions" });
 
       if (!feedbackText) {
         return res.status(400).json({ error: "Feedback text is required" });

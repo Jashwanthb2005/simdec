@@ -45,7 +45,7 @@ The `MONGO_URI` in your `.env` file might be incorrect.
 
 4. **Create `.env` file in `server` directory:**
    ```env
-   MONGO_URI=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
+   MONGO_URI=mongodb+srv://<username>:<password>@<cluster>/simtodec
    PORT=5000
    ```
    Replace `username` and `password` with your Atlas credentials.

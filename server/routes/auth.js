@@ -14,11 +14,11 @@ function setupAuthRoutes(db) {
       const User = require("../models/User");
       const userModel = new User(db);
 
-      const { name, email, password, role, companyId } = req.body;
+      const { name, email, password } = req.body;
 
       // Validate input
-      if (!name || !email || !password) {
-        return res.status(400).json({ error: "Name, email, and password are required" });
+      if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string" || !name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 72) {
+        return res.status(400).json({ error: "Provide a name, valid email, and a password of 8–72 characters" });
       }
 
       // Check if user exists
@@ -35,8 +35,8 @@ function setupAuthRoutes(db) {
         name,
         email,
         passwordHash,
-        role: role || "operator",
-        companyId: companyId || null,
+        role: "operator",
+        companyId: null,
         preferences: {
           emailNotify: true,
           pushNotify: true,
@@ -59,7 +59,7 @@ function setupAuthRoutes(db) {
       });
     } catch (error) {
       console.error("Registration error:", error);
-      res.status(500).json({ error: "Internal server error: " + error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -111,7 +111,7 @@ function setupAuthRoutes(db) {
       });
     } catch (error) {
       console.error("Login error:", error);
-      res.status(500).json({ error: "Internal server error: " + error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
@@ -143,7 +143,7 @@ function setupAuthRoutes(db) {
       });
     } catch (error) {
       console.error("Get user error:", error);
-      res.status(500).json({ error: "Internal server error: " + error.message });
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 

@@ -25,8 +25,8 @@ export default function RegisterForm() {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters");
       return;
     }
 
@@ -105,7 +105,7 @@ export default function RegisterForm() {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Role
+            Account role (other roles assigned by admin)
           </label>
           <select
             value={formData.role}
@@ -113,9 +113,6 @@ export default function RegisterForm() {
             className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition outline-none"
           >
             <option value="operator">Operator</option>
-            <option value="manager">Manager</option>
-            <option value="analyst">Analyst</option>
-            <option value="admin">Admin</option>
           </select>
         </div>
 

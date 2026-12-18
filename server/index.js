@@ -7,6 +7,8 @@ const { MongoClient } = require("mongodb");
 dotenv.config();
 
 const app = express();
+const path = require("path");
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 
 // Security middleware
 app.use(helmet());
@@ -65,9 +67,10 @@ let mongoConnected = false;
 async function init() {
   try {
     if (process.env.MONGO_URI) {
-      mongo = new MongoClient(process.env.MONGO_URI);
+      mongo = new MongoClient(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
       await mongo.connect();
       db = mongo.db("simtodec");
+      await db.collection("users").createIndex({ email: 1 }, { unique: true });
       mongoConnected = true;
       console.log("✅ MongoDB connected");
     } else {
@@ -93,24 +96,26 @@ init().then(() => {
   }
 
   // Health check
-  app.get("/", (_, res) => res.json({ 
+  app.get("/health", (_, res) => res.status(mongoConnected ? 200 : 503).json({ 
     message: "🚀 Sim-to-Dec API running",
-    status: "healthy",
+    status: mongoConnected ? "healthy" : "degraded",
     database: mongoConnected ? "connected" : "disconnected"
   }));
 
   // Legacy endpoint for backward compatibility
-  app.post("/api/infer", async (req, res) => {
+  app.post("/api/infer", rateLimit({ windowMs: 60000, limit: 10 }), async (req, res) => {
     try {
       const fetch = (...args) =>
         import("node-fetch").then(({ default: fetch }) => fetch(...args));
 
-      const response = await fetch("http://127.0.0.1:8000/infer_live", {
+      const response = await fetch((process.env.MODEL_SERVICE_URL || "http://127.0.0.1:8000").replace(/\/$/, "") + "/infer_live", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(30000),
         body: JSON.stringify(req.body),
       });
 
+      if (!response.ok) return res.status(502).json({ error: "Model service unavailable" });
       const data = await response.json();
 
       if (mongoConnected && db) {
@@ -134,7 +139,7 @@ init().then(() => {
 
   // Setup routes - auth routes work without DB, others require DB
   const setupAuthRoutes = require("./routes/auth");
-  app.use("/api/auth", setupAuthRoutes(db)); // Pass db even if null
+  app.use("/api/auth", rateLimit({ windowMs: 60000, limit: 15 }), setupAuthRoutes(db)); // Pass db even if null
 
   // Setup routes that require database
   if (mongoConnected && db) {
@@ -154,8 +159,13 @@ init().then(() => {
     console.log("✅ Auth routes available (limited functionality)");
   }
 
+  // Serve the built React application from the same origin as the API.
+  const clientDir = path.resolve(__dirname, "../client/dist");
+  app.use("/api", (_, res) => res.status(404).json({ error: "API route unavailable" }));
+  app.use(express.static(clientDir));
+  app.get("/{*path}", (_, res) => res.sendFile(path.join(clientDir, "index.html")));
   const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => {
+  app.listen(PORT, "::", () => {
     console.log(`✅ Node backend running on port ${PORT}`);
     console.log(`📝 Environment: ${process.env.NODE_ENV || "development"}`);
   });

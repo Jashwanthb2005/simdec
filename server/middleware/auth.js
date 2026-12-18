@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === "production" ? null : require("crypto").randomBytes(32).toString("hex"));
+if (!JWT_SECRET || JWT_SECRET.length < 32) throw new Error("Set JWT_SECRET to at least 32 random characters.");
 
 function authenticateToken(req, res, next) {
   const authHeader = req.headers["authorization"];

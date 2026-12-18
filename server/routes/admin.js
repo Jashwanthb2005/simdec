@@ -12,7 +12,7 @@ function setupAdminRoutes(db) {
   router.get("/users", authenticateToken, requireRole("admin"), async (req, res) => {
     try {
       const users = await userModel.getAllUsers();
-      res.json({ users });
+      res.json({ users: users.map(({ passwordHash, ...user }) => user) });
     } catch (error) {
       console.error("Get users error:", error);
       res.status(500).json({ error: "Internal server error" });
@@ -28,7 +28,8 @@ function setupAdminRoutes(db) {
       }
 
       const user = await userModel.update(req.params.id, { role });
-      res.json({ message: "User role updated", user });
+      const { passwordHash, ...safeUser } = user;
+      res.json({ message: "User role updated", user: safeUser });
     } catch (error) {
       console.error("Update user role error:", error);
       res.status(500).json({ error: "Internal server error" });
@@ -71,7 +72,7 @@ function setupAdminRoutes(db) {
         import("node-fetch").then(({ default: fetch }) => fetch(...args));
 
       try {
-        const response = await fetch("http://127.0.0.1:8000/health");
+        const response = await fetch((process.env.MODEL_SERVICE_URL || "http://127.0.0.1:8000").replace(/\/$/, "") + "/health");
         const data = await response.json();
         res.json({
           status: "healthy",
@@ -119,9 +120,9 @@ function setupAdminRoutes(db) {
       // TODO: In production, trigger actual retraining pipeline
       // await triggerRetrainingPipeline(feedbackData);
 
-      res.json({
-        message: "Model retraining initiated",
-        status: "training",
+      res.status(501).json({
+        message: "Model retraining is not implemented",
+        status: "not_implemented",
         feedbackSamples: feedbackData.length,
         totalFeedback: feedbackCount,
         estimatedTime: "15-30 minutes",

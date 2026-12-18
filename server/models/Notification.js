@@ -60,8 +60,8 @@ class Notification {
     });
   }
 
-  async delete(id) {
-    await this.collection.deleteOne({ _id: new ObjectId(id) });
+  async delete(id, userId) {
+    await this.collection.deleteOne({ _id: new ObjectId(id), userId: new ObjectId(userId) });
   }
 }
 

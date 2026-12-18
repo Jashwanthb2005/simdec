@@ -72,7 +72,7 @@ export default function Results({ result, onReset }) {
           <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
             Inference Results
           </h1>
-          <p className="text-xl text-gray-600">AI-powered logistics optimization analysis</p>
+          <p className="text-xl text-gray-600">AI-powered logistics optimization analysis. Demonstration only: route, weather and fuel inputs may be simulated or estimated.</p>
         </motion.div>
 
         {/* Best Mode Card */}
@@ -229,7 +229,7 @@ export default function Results({ result, onReset }) {
             transition={{ delay: 0.8 }}
             className="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-2xl p-6 shadow-lg mb-8"
           >
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Live Data Used</h3>
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">Model Input Features</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
                 <div className="text-sm text-gray-600">Distance</div>

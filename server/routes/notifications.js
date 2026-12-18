@@ -76,7 +76,7 @@ function setupNotificationRoutes(db) {
   // Delete notification
   router.delete("/:id", authenticateToken, async (req, res) => {
     try {
-      await notificationModel.delete(req.params.id);
+      await notificationModel.delete(req.params.id, req.user.id);
       res.json({ message: "Notification deleted" });
     } catch (error) {
       console.error("Delete notification error:", error);

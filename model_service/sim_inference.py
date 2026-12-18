@@ -58,7 +58,7 @@ modes = ['Standard', 'Air', 'Ship', 'Rail'] # Default, will be loaded
 # ----------------------------
 
 # --- ADD YOUR MAPBOX TOKEN HERE ---
-MAPBOX_API_KEY = "pk.eyJ1IjoiZ3Jvb3RpeCIsImEiOiJjbWhpMHN0bnYwY3Z5Mmpxd2tjamhqdzg0In0.Pco0PmEXYLRIgQQle1KxhQ" # <<< PUT YOUR KEY HERE
+MAPBOX_API_KEY = os.getenv("MAPBOX_API_KEY", "")
 # ------------------------------------
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
@@ -69,7 +69,7 @@ def _get_mapbox_coords(place_name, api_key):
     Helper function to turn a place name (e.g., "Bengaluru, India") 
     into coordinates (e.g., "77.59,12.97").
     """
-    if not api_key or api_key == "pk.YOUR_DEFAULT_PUBLIC_TOKEN_HERE":
+    if not api_key or api_key == "YOUR_MAPBOX_KEY_HERE":
         print(f"DEBUG (Geocode): API key is missing or placeholder for '{place_name}'")
         return None
         
@@ -136,7 +136,7 @@ def fetch_distance_cached(orig, dest, api_key):
         return float(r.distance_km), float(r.duration_hr)
 
     print(f"DEBUG (Distance): Not in cache. Attempting geocoding...")
-    if not api_key or api_key == "pk.YOUR_DEFAULT_PUBLIC_TOKEN_HERE":
+    if not api_key or api_key == "YOUR_MAPBOX_KEY_HERE":
         print("DEBUG (Distance): Mapbox API key is missing or is the placeholder.")
         print("DEBUG (Distance): Using random FALLBACK distance.")
         return float(np.random.uniform(300, 1500)), float(np.random.uniform(5, 25))
@@ -251,7 +251,7 @@ def get_fuel_index():
     
     # --- !! PASTE YOUR EIA API KEY HERE !! ---
     # (Get one from https://www.eia.gov/developer/)
-    EIA_API_KEY = os.getenv("EIA_API_KEY", "HxuVEQMOntObfyKaWNom8SM98bpqu3dC3ibwVoeK")
+    EIA_API_KEY = os.getenv("EIA_API_KEY", "")
     # ---------------------------------
 
     try:
@@ -435,7 +435,7 @@ try:
         if not os.path.exists(p):
             print(f"FATAL: Checkpoint file not found: {p}")
             print("Please train the models first or update the CKPTS path.")
-            exit()
+            raise RuntimeError("Model checkpoint loading failed")
             
         ck = torch.load(p, map_location=device, weights_only=False)
         sim = Simulator(F_COLS, N_MODES).to(device)
@@ -461,7 +461,7 @@ try:
     if not os.path.exists(BEST_ACTOR):
         print(f"FATAL: Actor file not found: {BEST_ACTOR}")
         print("Please train the models first or update the BEST_ACTOR path.")
-        exit()
+        raise RuntimeError("Model checkpoint loading failed")
 
     actor = ActorNet(state_dim=F_COLS, n_actions=N_MODES).to(device)
     actor.load_state_dict(torch.load(BEST_ACTOR, map_location=device))
@@ -474,7 +474,7 @@ except Exception as e:
     print("This often happens if the model architecture in this script does not")
     print("match the architecture of the saved models (e.g., wrong hidden size),")
     print("or if you still have an __init__ typo in this script.")
-    exit()
+    raise RuntimeError("Model checkpoint loading failed")
     
 # ----------------------------
 # 5) Live Inference Function

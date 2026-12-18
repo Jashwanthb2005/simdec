@@ -9,7 +9,7 @@ export default function FuelPriceWidget({ fuelIndex: propFuelIndex }) {
     try {
       // Try to fetch from backend API first
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/fuel-price`);
+        const response = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')}/api/fuel-price`);
         if (response.ok) {
           const data = await response.json();
           if (data.fuelIndex) {
@@ -82,7 +82,7 @@ export default function FuelPriceWidget({ fuelIndex: propFuelIndex }) {
         : "from-gray-50 to-slate-50 border-gray-200"
     }`}>
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-700">⛽ Fuel Index</h3>
+        <h3 className="text-sm font-semibold text-gray-700">⛽ Fuel Index (estimated)</h3>
         {changePercentage !== 0 && (
           <span className={`text-sm font-bold ${
             isSurge
